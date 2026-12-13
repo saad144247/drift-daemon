@@ -1,0 +1,25 @@
+services:
+  drift-daemon:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: drift-daemon
+    ports:
+      - "8080:8080"
+    environment:
+      DRIFT_CONFIG_PATH: /app/config/drift_config.yaml
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: drift-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - drift-daemon
